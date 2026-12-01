@@ -14,7 +14,7 @@ class PrivacyTest extends TestCase
 
     public function test_trip_search_does_not_copy_addresses_into_links_or_cache(): void
     {
-        $this->get(route('resultados', ['origem' => 'Casa de teste']))
+        $this->actingAs(User::factory()->create())->get(route('resultados', ['origem' => 'Casa de teste']))
             ->assertOk()->assertDontSee('Casa de teste');
 
         [$origin, $destination] = $this->connectStops();
@@ -34,14 +34,23 @@ class PrivacyTest extends TestCase
         $details = route('detalhes-viagem', $search->itineraries->first());
         $response->assertSee('href="'.$details.'"', false);
         $this->get($details)->assertOk()->assertSee('Estação B')->assertSee('Caminhada');
-        $this->flushSession();
-        $this->get($details)->assertNotFound();
+    }
+
+    public function test_visitors_cannot_search_or_open_itineraries(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Entrar para pesquisar rotas')->assertDontSee('name="origin_id"', false);
+        $this->get(route('resultados'))->assertRedirect(route('login'));
+        $this->post(route('resultados.search'))->assertRedirect(route('login'));
+        $this->get(route('detalhes-viagem', 1))->assertRedirect(route('login'));
+        $this->postJson('/api/trips')->assertUnauthorized();
+        $this->getJson('/api/trips/1')->assertUnauthorized();
+        $this->assertDatabaseEmpty('trip_searches');
     }
 
     public function test_invalid_search_does_not_keep_addresses_in_session(): void
     {
         [$origin, $destination] = $this->connectStops();
-        $this->from(route('resultados'))->post(route('resultados.search'), [
+        $this->actingAs(User::factory()->create())->from(route('resultados'))->post(route('resultados.search'), [
             'origem' => 'Casa de teste',
             'origin_id' => $origin,
             'destination_id' => $destination,

@@ -20,10 +20,6 @@ Route::apiResource('stops', StopController::class)->only(['index', 'show']);
 Route::apiResource('lines', LineController::class)->only(['index', 'show']);
 Route::get('network', NetworkController::class);
 
-// Busca funciona com ou sem conta; com token, aplica as preferências do perfil.
-Route::post('trips', [TripSearchController::class, 'store'])->middleware('throttle:30,1');
-Route::get('trips/{tripSearch}', [TripSearchController::class, 'show']);
-
 Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
     Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'login']);
@@ -39,6 +35,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('me', [ProfileController::class, 'destroy']);
 
     Route::get('trips', [TripSearchController::class, 'index']);
+    Route::post('trips', [TripSearchController::class, 'store'])->middleware('throttle:30,1');
+    Route::get('trips/{tripSearch}', [TripSearchController::class, 'show'])
+        ->middleware('cache.headers:private;no_store');
 
     Route::apiResource('saved-places', SavedPlaceController::class)->only(['index', 'store', 'destroy']);
 });

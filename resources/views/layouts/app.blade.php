@@ -8,6 +8,7 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link rel="stylesheet" href="{{ asset('css/trip-search.css') }}">
         <style>
             body { 
                 font-family: 'Figtree', sans-serif; 
@@ -75,6 +76,10 @@
             <nav>
                 <a href="{{ url('/dashboard') }}">Dashboard</a>
                 <a href="{{ route('rewards.index') }}">Recompensas</a>
+                <a href="{{ route('mobility.feedback') }}">Participação</a>
+                @can('manage-mobility')
+                    <a href="{{ route('mobility.management') }}">Gestão</a>
+                @endcan
                 <a href="{{ route('profile.edit') }}">Perfil</a>
                 <form method="POST" action="{{ route('logout') }}" style="margin:0;">
                     @csrf
@@ -105,6 +110,7 @@
                     <h5>Conta</h5>
                     <a href="{{ url('/dashboard') }}">Dashboard</a>
                     <a href="{{ route('rewards.index') }}">Recompensas</a>
+                    <a href="{{ route('mobility.feedback') }}">Participação</a>
                     <a href="{{ route('profile.edit') }}">O Meu Perfil</a>
                 </div>
                 <div>

@@ -47,31 +47,19 @@ class TripSearchController extends Controller
         }
 
         try {
-            $result = $planner->plan($input, $request->user());
+            $search = $planner->plan($input, $request->user());
         } catch (NoRouteFoundException) {
             throw ValidationException::withMessages(['trip' => 'Nenhuma rota encontrada. Confira as paradas, o horário e suas preferências.']);
         }
 
-        $search = $result['search']->load(['origin', 'destination', 'itineraries']);
-
-        if ($result['guest_token'] !== null) {
-            $tokens = $request->session()->get('trip_search_tokens', []);
-            $tokens[$search->id] = $result['guest_token'];
-            $request->session()->put('trip_search_tokens', array_slice($tokens, -20, preserve_keys: true));
-        }
+        $search->load(['origin', 'destination', 'itineraries']);
 
         return response()->view('resultados', ['search' => $search], headers: self::PRIVATE_HEADERS);
     }
 
     public function show(Request $request, Itinerary $itinerary): Response
     {
-        $search = $itinerary->tripSearch;
-        $tokens = $request->session()->get('trip_search_tokens', []);
-        $token = $tokens[$search->id] ?? null;
-        $allowed = $search->user_id !== null
-            ? $request->user()?->id === $search->user_id
-            : is_string($token) && hash_equals($search->session_hash, $search::hashToken($token));
-        abort_unless($allowed, 404);
+        abort_unless($request->user()->id === $itinerary->tripSearch->user_id, 404);
 
         $itinerary->load([
             'tripSearch.origin', 'tripSearch.destination', 'steps.connection.fromStop',

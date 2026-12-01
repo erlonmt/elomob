@@ -13,7 +13,7 @@
             color: #1e293b; font-weight: 600; 
         }
         
-        .search-inner button { padding: 16px 32px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 16px; transition: background 0.2s; }
+        .search-inner button { align-self: flex-end; padding: 16px 32px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 16px; transition: background 0.2s; }
         .search-inner button:hover { background: #1d4ed8; }
         
         .main-content { padding: 60px 8%; max-width: 1200px; margin: 0 auto; }
@@ -46,6 +46,7 @@
             .trip-card { flex-direction: column; align-items: flex-start; gap: 20px; }
             .trip-price { text-align: left; width: 100%; }
             .search-inner { flex-direction: column; }
+            .search-inner button { align-self: stretch; }
             .btn-buy { width: 100%; text-align: center; }
         }
     </style>

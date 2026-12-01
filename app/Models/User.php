@@ -19,7 +19,7 @@ class User extends Authenticatable
         'name', 'email', 'password', 'preferred_route', 'transport_modes', 'accessibility_needs',
     ];
 
-    protected $hidden = ['password', 'remember_token', 'google_id'];
+    protected $hidden = ['password', 'remember_token', 'google_id', 'is_mobility_manager'];
 
     protected $attributes = [
         'preferred_route' => 'fastest',
@@ -31,6 +31,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_mobility_manager' => 'boolean',
             'preferred_route' => RouteCriterion::class,
             'transport_modes' => 'array',
             'accessibility_needs' => 'array',

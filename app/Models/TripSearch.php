@@ -56,10 +56,4 @@ class TripSearch extends Model
             ->whereNull('user_id')
             ->where('created_at', '<', now()->subDays(self::GUEST_RETENTION_DAYS));
     }
-
-    /** Hash guardado no banco para o token entregue ao visitante. */
-    public static function hashToken(string $token): string
-    {
-        return hash('sha256', $token);
-    }
 }

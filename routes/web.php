@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\MobilityFeedbackController;
+use App\Http\Controllers\MobilityManagementController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RewardsController;
 use Illuminate\Support\Facades\Route;
@@ -27,12 +29,13 @@ Route::get('/porque', function () {
 })->name('porque');
 
 // Rota de Resultados
-Route::get('/resultados', [TripSearchController::class, 'create'])->name('resultados');
+Route::get('/resultados', [TripSearchController::class, 'create'])->middleware('auth')->name('resultados');
 Route::post('/resultados', [TripSearchController::class, 'search'])
-    ->middleware('throttle:30,1')->name('resultados.search');
+    ->middleware(['auth', 'throttle:30,1'])->name('resultados.search');
 
 // Rota de Detalhes da Viagem
-Route::get('/detalhes-viagem/{itinerary}', [TripSearchController::class, 'show'])->name('detalhes-viagem');
+Route::get('/detalhes-viagem/{itinerary}', [TripSearchController::class, 'show'])
+    ->middleware('auth')->name('detalhes-viagem');
 
 // Rota do Histórico
 Route::get('/historico', [TripSearchController::class, 'history'])
@@ -45,6 +48,16 @@ Route::get('/termos', function () {
 // 👆 FIM DA NOVA ROTA 👆
 
 Route::middleware('auth')->group(function () {
+    Route::get('/participacao', [MobilityFeedbackController::class, 'index'])->name('mobility.feedback');
+    Route::post('/participacao', [MobilityFeedbackController::class, 'store'])
+        ->middleware('throttle:12,1')->name('mobility.feedback.store');
+
+    Route::prefix('gestao')->middleware('can:manage-mobility')->group(function () {
+        Route::get('/', [MobilityManagementController::class, 'index'])
+            ->middleware('cache.headers:private;no_store')->name('mobility.management');
+        Route::post('/observacoes', [MobilityManagementController::class, 'store'])->name('mobility.observations.store');
+    });
+
     Route::get('/recompensas', [RewardsController::class, 'index'])
         ->middleware('cache.headers:private;no_store')->name('rewards.index');
     Route::post('/recompensas/trajetos', [RewardsController::class, 'recordTrip'])->name('rewards.trips.store');

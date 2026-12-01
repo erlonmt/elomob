@@ -7,6 +7,7 @@
     
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('css/trip-search.css') }}">
 
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -98,6 +99,7 @@
         }
         .search input:focus, .search select:focus { background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
         .search button {
+            align-self: end;
             padding: 18px 36px; background: #2563eb; color: #fff;
             border: none; border-radius: 10px; font-weight: 700;
             font-size: 16px; cursor: pointer; font-family: inherit;
@@ -212,12 +214,16 @@
         <h1>A nova era da mobilidade urbana</h1>
         <p>Encontre o trajeto perfeito, compare opções em tempo real e viaje com o conforto que você merece.</p>
 
-        <x-trip-search-errors />
-        <form class="search" method="POST" action="{{ route('resultados.search') }}">
-            @csrf
-            <x-trip-search-fields />
-            <button type="submit">Pesquisar</button>
-        </form>
+        @auth
+            <x-trip-search-errors />
+            <form class="search" method="POST" action="{{ route('resultados.search') }}">
+                @csrf
+                <x-trip-search-fields />
+                <button type="submit">Pesquisar</button>
+            </form>
+        @else
+            <a href="{{ route('resultados') }}" class="btn-solid">Entrar para pesquisar rotas</a>
+        @endauth
     </section>
 
     <footer>

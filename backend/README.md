@@ -58,8 +58,8 @@ php artisan serve
 | GET | `/api/lines` | Linhas; `?mode=` filtra pelo modal |
 | GET | `/api/lines/{id}` | Linha com as paradas atendidas |
 | GET | `/api/network` | Rede inteira em GeoJSON para o mapa |
-| POST | `/api/trips` | Planeja um trajeto (com ou sem conta) |
-| GET | `/api/trips/{id}` | Reabre uma busca (conta dona ou cabeçalho `X-Guest-Token`) |
+| POST | `/api/trips` | Planeja um trajeto da conta autenticada 🔒 |
+| GET | `/api/trips/{id}` | Reabre uma busca da conta autenticada 🔒 |
 | POST | `/api/auth/register` | Cria conta e devolve o token |
 | POST | `/api/auth/login` | Devolve o token |
 | POST | `/api/auth/logout` | Revoga o token atual 🔒 |
@@ -73,6 +73,7 @@ php artisan serve
 
 ```http
 POST /api/trips
+Authorization: Bearer <token>
 Content-Type: application/json
 
 {
@@ -88,8 +89,7 @@ Content-Type: application/json
 valem as preferências do perfil (com token) ou nenhuma restrição. A caminhada é
 sempre permitida. A resposta traz um itinerário por critério (`fastest`,
 `cheapest`, `transfers`, `sustainable`), cada um com as etapas, a espera, o tempo
-de integração, a tarifa paga e a geometria GeoJSON de cada trecho. Sem conta, a
-resposta inclui `guest_token`, que reabre a busca pelo cabeçalho `X-Guest-Token`.
+de integração, a tarifa paga e a geometria GeoJSON de cada trecho. A busca e os itinerários ficam no histórico da conta autenticada.
 
 ## Como o planejador funciona
 

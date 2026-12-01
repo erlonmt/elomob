@@ -1,0 +1,23 @@
+.trip-search-field {
+    display: grid;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.trip-search-field select,
+.trip-search-field input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    color: #1e293b;
+}
+
+.trip-search-field small {
+    color: #475569;
+    font-size: inherit;
+    font-weight: 400;
+}

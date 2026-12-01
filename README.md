@@ -67,6 +67,14 @@ Em bancos que já têm os dados demonstrativos, execute apenas `php artisan migr
 
 O botão aparece nas telas de cadastro e login. Uma identidade Google nova cria uma conta quando o e-mail é verificado e está disponível. Contas já cadastradas com o mesmo e-mail continuam usando a senha ou a recuperação de acesso.
 
+## Painel de gestão de mobilidade
+
+Execute `php artisan migrate`. Com uma conta já cadastrada, conceda o acesso pelo terminal do servidor com `php artisan mobility:manager gestor@example.com`. Para revogar, acrescente `--revoke`. O painel fica em `/gestao`.
+
+No painel, gestores registram embarques, lotação, viagens realizadas e meta por linha, bairro, data e hora do Recife. O formulário atualiza o registro ao repetir a mesma combinação. Passageiros autenticados enviam avaliações, reclamações e relatos de alagamento por parada em `/participacao`. Cada conta pode atualizar uma contribuição de cada tipo por dia. O painel exibe dados agregados.
+
+O ranking de demanda usa embarques medidos. Baixa oferta compara as viagens observadas à meta informada. Registros acima da capacidade ou abaixo da meta sinalizam linhas para avaliar reforço. Os relatos de alagamento são indicações para verificação em campo. A satisfação resume as respostas voluntárias, com média e proporção de notas 4 e 5.
+
 ## Endpoints da API
 
 | Método | Rota | Descrição |
@@ -78,8 +86,8 @@ O botão aparece nas telas de cadastro e login. Uma identidade Google nova cria 
 | GET | `/api/lines` | Linhas; `?mode=` filtra pelo modal |
 | GET | `/api/lines/{id}` | Linha com as paradas atendidas |
 | GET | `/api/network` | Rede inteira em GeoJSON para o mapa |
-| POST | `/api/trips` | Planeja um trajeto (com ou sem conta) |
-| GET | `/api/trips/{id}` | Reabre uma busca (conta dona ou cabeçalho `X-Guest-Token`) |
+| POST | `/api/trips` | Planeja um trajeto da conta autenticada 🔒 |
+| GET | `/api/trips/{id}` | Reabre uma busca da conta autenticada 🔒 |
 | POST | `/api/auth/register` | Cria conta e devolve o token |
 | POST | `/api/auth/login` | Devolve o token |
 | POST | `/api/auth/logout` | Revoga o token atual 🔒 |
@@ -93,6 +101,7 @@ O botão aparece nas telas de cadastro e login. Uma identidade Google nova cria 
 
 ```http
 POST /api/trips
+Authorization: Bearer <token>
 Content-Type: application/json
 
 {
@@ -108,8 +117,7 @@ Content-Type: application/json
 valem as preferências do perfil (com token) ou nenhuma restrição. A caminhada é
 sempre permitida. A resposta traz um itinerário por critério (`fastest`,
 `cheapest`, `transfers`, `sustainable`), cada um com as etapas, a espera, o tempo
-de integração, a tarifa paga e a geometria GeoJSON de cada trecho. Sem conta, a
-resposta inclui `guest_token`, que reabre a busca pelo cabeçalho `X-Guest-Token`.
+de integração, a tarifa paga e a geometria GeoJSON de cada trecho. A busca e os itinerários ficam no histórico da conta autenticada.
 
 ## Como o planejador funciona
 

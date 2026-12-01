@@ -24,14 +24,13 @@ class TripPlanningService
 
     /**
      * @param  array{origin_id: int, destination_id: int, departure_at?: string|null, modes?: list<string>|null, accessibility_needs?: list<string>|null}  $input
-     * @return array{search: TripSearch, guest_token: string|null}
      */
-    public function plan(array $input, ?User $user): array
+    public function plan(array $input, User $user): TripSearch
     {
         $network = $this->networks->current();
 
-        $modes = $input['modes'] ?? $user?->transport_modes ?? [];
-        $needs = $input['accessibility_needs'] ?? $user?->accessibility_needs ?? [];
+        $modes = $input['modes'] ?? $user->transport_modes ?? [];
+        $needs = $input['accessibility_needs'] ?? $user->accessibility_needs ?? [];
         $departureUtc = isset($input['departure_at']) ? CarbonImmutable::parse($input['departure_at'])->utc() : null;
 
         $options = new PlanningOptions(
@@ -53,13 +52,10 @@ class TripPlanningService
             throw new NoRouteFoundException;
         }
 
-        // Visitantes recebem um token para reabrir a busca; só o hash fica no banco.
-        $token = Str::random(40);
-
-        $search = DB::transaction(function () use ($input, $user, $modes, $needs, $departureUtc, $routes, $token) {
+        return DB::transaction(function () use ($input, $user, $modes, $needs, $departureUtc, $routes) {
             $search = TripSearch::create([
-                'user_id' => $user?->id,
-                'session_hash' => TripSearch::hashToken($token),
+                'user_id' => $user->id,
+                'session_hash' => hash('sha256', Str::random(40)),
                 'origin_id' => $input['origin_id'],
                 'destination_id' => $input['destination_id'],
                 'departure_at' => $departureUtc,
@@ -73,7 +69,5 @@ class TripPlanningService
 
             return $search;
         });
-
-        return ['search' => $search, 'guest_token' => $user === null ? $token : null];
     }
 }

@@ -11,14 +11,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-/**
- * Buscas de trajeto. Funciona sem conta: o visitante recebe um `guest_token`
- * e o envia no cabeçalho X-Guest-Token para reabrir a busca.
- */
 class TripSearchController extends Controller
 {
-    public const GUEST_TOKEN_HEADER = 'X-Guest-Token';
-
     /** Histórico de buscas da conta autenticada. */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -32,35 +26,20 @@ class TripSearchController extends Controller
 
     public function store(PlanTripRequest $request, TripPlanningService $planning): JsonResponse
     {
-        $result = $planning->plan($request->validated(), $request->user('sanctum'));
+        $search = $planning->plan($request->validated(), $request->user());
 
-        $resource = new TripSearchResource($this->loadResults($result['search']));
-
-        if ($result['guest_token'] !== null) {
-            $resource->additional(['guest_token' => $result['guest_token']]);
-        }
+        $resource = new TripSearchResource($this->loadResults($search));
 
         return $resource->response()
+            ->header('Cache-Control', 'private, no-store')
             ->setStatusCode(201);
     }
 
     public function show(Request $request, TripSearch $tripSearch): TripSearchResource
     {
-        abort_unless($this->canView($request, $tripSearch), 404);
+        abort_unless($request->user()->id === $tripSearch->user_id, 404);
 
         return new TripSearchResource($this->loadResults($tripSearch));
-    }
-
-    /** Respondemos 404, e não 403, para não revelar que a busca existe. */
-    private function canView(Request $request, TripSearch $search): bool
-    {
-        if ($search->user_id !== null) {
-            return $request->user('sanctum')?->id === $search->user_id;
-        }
-
-        $token = $request->header(self::GUEST_TOKEN_HEADER);
-
-        return is_string($token) && hash_equals($search->session_hash, TripSearch::hashToken($token));
     }
 
     private function loadResults(TripSearch $search): TripSearch

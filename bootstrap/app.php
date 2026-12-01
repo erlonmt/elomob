@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontFlash(['origem', 'destino', 'data']);
+        $exceptions->dontFlash(['origem', 'destino', 'data', 'origin_id', 'destination_id', 'departure_at']);
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

@@ -90,13 +90,13 @@
             display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px;
             max-width: 1000px; position: relative; z-index: 1;
         }
-        .search input {
+        .search input, .search select {
             padding: 18px 20px; border: none; background: #f1f5f9;
             border-radius: 10px; font-size: 16px; outline: none;
             font-family: inherit; color: #1e293b; transition: background 0.2s, box-shadow 0.2s;
             font-weight: 500;
         }
-        .search input:focus { background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+        .search input:focus, .search select:focus { background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
         .search button {
             padding: 18px 36px; background: #2563eb; color: #fff;
             border: none; border-radius: 10px; font-weight: 700;
@@ -212,11 +212,10 @@
         <h1>A nova era da mobilidade urbana</h1>
         <p>Encontre o trajeto perfeito, compare opções em tempo real e viaje com o conforto que você merece.</p>
 
+        <x-trip-search-errors />
         <form class="search" method="POST" action="{{ route('resultados.search') }}">
             @csrf
-            <input type="text" name="origem" placeholder="De onde você está?" maxlength="255" required>
-            <input type="text" name="destino" placeholder="Para onde vamos?" maxlength="255" required>
-            <input type="date" name="data" required>
+            <x-trip-search-fields />
             <button type="submit">Pesquisar</button>
         </form>
     </section>

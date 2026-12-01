@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Services\GoogleAccountConfirmation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as GoogleUser;
@@ -88,6 +89,55 @@ class GoogleAuthenticationTest extends TestCase
 
         $this->assertGuest();
         $this->assertDatabaseEmpty('users');
+    }
+
+    public function test_google_confirmation_allows_password_change_and_cannot_be_reused(): void
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['google_id' => 'google-subject'])->save();
+        $this->actingAs($user);
+        $this->post(route('google.confirm'))->assertRedirectContains('https://accounts.google.com/');
+        $this->fakeGoogleUser($user->email);
+        $this->get(route('google.callback', ['code' => 'test-code']))
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHas(GoogleAccountConfirmation::SESSION_KEY.'.user_id', $user->id);
+        $this->get(route('profile.edit'))->assertOk()->assertSee('Identidade confirmada');
+
+        $this->put(route('password.update'), ['password' => 'nova-senha', 'password_confirmation' => 'nova-senha'])
+            ->assertSessionHasNoErrors()->assertSessionMissing(GoogleAccountConfirmation::SESSION_KEY);
+        $this->delete(route('profile.destroy'))->assertSessionHasErrorsIn('userDeletion', 'password');
+    }
+
+    public function test_google_confirmation_refuses_a_different_google_account(): void
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['google_id' => 'another-subject'])->save();
+        $this->actingAs($user)->post(route('google.confirm'))->assertRedirectContains('https://accounts.google.com/');
+        $this->fakeGoogleUser($user->email);
+
+        $this->get(route('google.callback', ['code' => 'test-code']))
+            ->assertRedirect(route('profile.edit'))->assertSessionHasErrors('google')
+            ->assertSessionMissing(GoogleAccountConfirmation::SESSION_KEY);
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_google_confirmation_allows_account_deletion_until_it_expires(): void
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['google_id' => 'google-subject'])->save();
+        $this->actingAs($user)->post(route('google.confirm'));
+        $this->fakeGoogleUser($user->email);
+        $this->get(route('google.callback', ['code' => 'test-code']))->assertRedirect(route('profile.edit'));
+
+        $this->travel(6)->minutes();
+        $this->delete(route('profile.destroy'))->assertSessionHasErrorsIn('userDeletion', 'password');
+        $this->assertModelExists($user);
+
+        $this->post(route('google.confirm'));
+        $this->get(route('google.callback', ['code' => 'test-code']))->assertRedirect(route('profile.edit'));
+        $this->delete(route('profile.destroy'))->assertRedirect('/');
+        $this->assertModelMissing($user);
+        $this->assertGuest();
     }
 
     private function fakeGoogleUser(string $email, bool $verified = true): void

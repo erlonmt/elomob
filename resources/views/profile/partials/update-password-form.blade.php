@@ -6,12 +6,14 @@
         @csrf
         @method('put')
 
+        @unless ($googleConfirmed)
         <div>
             <label for="current_password" style="font-weight: 700; font-size: 15px; color: #1e293b; display: block; margin-bottom: 8px;">Palavra-passe Atual</label>
             <x-password-input id="current_password" name="current_password" style="width: 100%; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; outline: none; background: #f8fafc; font-family: inherit;" />
             @error('current_password') <span style="color:#ef4444; font-size:14px; display: block; margin-top: 5px;">{{ $message }}</span> @enderror
         </div>
 
+        @endunless
         <div style="margin-top: 20px;">
             <label for="password" style="font-weight: 700; font-size: 15px; color: #1e293b; display: block; margin-bottom: 8px;">Nova Palavra-passe</label>
             <x-password-input id="password" name="password" style="width: 100%; padding: 14px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; outline: none; background: #f8fafc; font-family: inherit;" />

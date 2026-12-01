@@ -13,6 +13,10 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (DB::getDriverName() !== 'pgsql') {
+            return;
+        }
+
         DB::unprepared(<<<'SQL'
             CREATE OR REPLACE FUNCTION elomob_sync_connection_path() RETURNS trigger AS $$
             BEGIN
@@ -63,6 +67,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::getDriverName() !== 'pgsql') {
+            return;
+        }
+
         foreach (self::NETWORK_TABLES as $table) {
             DB::unprepared("DROP TRIGGER IF EXISTS {$table}_renew_network_version ON {$table}");
         }

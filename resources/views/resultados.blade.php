@@ -7,7 +7,7 @@
         .search-bar { background: #0f172a; padding: 30px 8%; display: flex; justify-content: center; }
         .search-inner { background: #fff; padding: 12px; border-radius: 16px; display: flex; gap: 12px; width: 100%; max-width: 1000px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
         
-        .search-inner input { 
+        .search-inner input, .search-inner select {
             flex: 1; padding: 16px; border: 1px solid #cbd5e1; border-radius: 10px; 
             outline: none; font-family: inherit; font-size: 16px; background: #f1f5f9; 
             color: #1e293b; font-weight: 600; 
@@ -54,9 +54,7 @@
     <div class="search-bar">
         <form class="search-inner" method="POST" action="{{ route('resultados.search') }}">
             @csrf
-            <input type="text" name="origem" value="{{ $origem ?? '' }}" placeholder="Origem" maxlength="255" required>
-            <input type="text" name="destino" value="{{ $destino ?? '' }}" placeholder="Destino" maxlength="255" required>
-            <input type="date" name="data" value="{{ $data ?? '' }}" required>
+            <x-trip-search-fields :search="$search ?? null" />
             <button type="submit">Pesquisar</button>
         </form>
     </div>
@@ -64,37 +62,35 @@
     <!-- Resultados -->
     <div class="main-content">
         <h1 class="page-title">Resultados da Pesquisa</h1>
-        @if (isset($data))
+        <x-trip-search-errors />
+        @if (isset($search))
             <p class="page-subtitle">
-                A mostrar opções de <strong>{{ $origem }}</strong> para <strong>{{ $destino }}</strong>
-                em {{ date('d/m/Y', strtotime($data)) }}.
+                De <strong>{{ $search->origin->name }}</strong> para <strong>{{ $search->destination->name }}</strong>
+                @if ($search->departure_at)
+                    · {{ $search->departure_at->timezone(config('elomob.timezone'))->format('d/m/Y H:i') }}
+                @endif
             </p>
         @endif
 
         <div class="trip-list">
             {{-- O loop abaixo vai criar os cartões com os dados vindos do Back-end --}}
-            @forelse($viagens as $viagem)
-                <div class="trip-card {{ $viagem['classe'] }}">
+            @forelse($search->itineraries ?? [] as $itinerary)
+                <div class="trip-card {{ $itinerary->criterion->value }}">
                     <div class="trip-info">
-                        <h3>{{ $viagem['tipo'] }}</h3>
+                        <h3>{{ $itinerary->criterion->label() }}</h3>
                         <div class="trip-details">
-                            <span>⏱ {{ $viagem['tempo'] }}</span>
-                            <span>🚌 {{ $viagem['transporte'] }}</span>
-                        </div>
-                        <div class="trip-tags">
-                            <span class="tag" style="background: {{ $viagem['cor'] }}20; color: {{ $viagem['cor'] }};">
-                                {{ $viagem['transporte'] }}
-                            </span>
+                            <span>{{ $itinerary->total_minutes }} min</span>
+                            <span>{{ $itinerary->transfers }} {{ $itinerary->transfers === 1 ? 'troca' : 'trocas' }}</span>
                         </div>
                     </div>
                     <div class="trip-price">
-                        <div class="price"><span>R$</span> {{ $viagem['preco'] }}</div>
-                        <a href="{{ route('detalhes-viagem') }}" class="btn-buy" style="background: {{ $viagem['cor'] }};">Selecionar</a>
+                        <div class="price"><span>R$</span> {{ number_format($itinerary->total_cost_cents / 100, 2, ',', '.') }}</div>
+                        <a href="{{ route('detalhes-viagem', $itinerary) }}" class="btn-buy">Ver trajeto</a>
                     </div>
                 </div>
             @empty
                 <div style="text-align: center; padding: 40px; background: #fff; border-radius: 20px; border: 1px solid #e2e8f0;">
-                    <p style="color: #64748b; font-size: 18px;">Preencha a origem, o destino e a data para pesquisar.</p>
+                    <p style="color: #64748b; font-size: 18px;">Selecione a origem e o destino para pesquisar. Sem horário informado, a busca considera a saída agora.</p>
                 </div>
             @endforelse
         </div>

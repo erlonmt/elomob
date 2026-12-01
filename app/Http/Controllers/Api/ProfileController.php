@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
+use App\Services\DeleteAccount;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 
 class ProfileController extends Controller
 {
@@ -28,15 +28,9 @@ class ProfileController extends Controller
      * Quando a própria pessoa exclui a conta, as buscas dela são apagadas na
      * mesma transação (sem isso, o banco só as desvincularia da conta).
      */
-    public function destroy(Request $request): Response
+    public function destroy(Request $request, DeleteAccount $accounts): Response
     {
-        $user = $request->user();
-
-        DB::transaction(function () use ($user) {
-            $user->tripSearches()->delete();
-            $user->tokens()->delete();
-            $user->delete();
-        });
+        $accounts->delete($request->user());
 
         return response()->noContent();
     }

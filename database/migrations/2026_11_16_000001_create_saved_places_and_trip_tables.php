@@ -37,7 +37,9 @@ return new class extends Migration
             $table->index(['user_id', 'created_at']);
         });
 
-        DB::statement('ALTER TABLE trip_searches ADD CONSTRAINT searches_distinct_places CHECK (origin_id <> destination_id)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE trip_searches ADD CONSTRAINT searches_distinct_places CHECK (origin_id <> destination_id)');
+        }
 
         Schema::create('itineraries', function (Blueprint $table) {
             $table->id();
@@ -51,13 +53,15 @@ return new class extends Migration
             $table->unique(['trip_search_id', 'criterion']);
         });
 
-        DB::statement(<<<'SQL'
-            ALTER TABLE itineraries
-                ADD CONSTRAINT itineraries_criterion
-                    CHECK (criterion IN ('fastest', 'cheapest', 'transfers', 'sustainable')),
-                ADD CONSTRAINT itineraries_valid
-                    CHECK (total_minutes > 0 AND total_distance_meters > 0 AND total_cost_cents >= 0 AND transfers >= 0)
-        SQL);
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement(<<<'SQL'
+                ALTER TABLE itineraries
+                    ADD CONSTRAINT itineraries_criterion
+                        CHECK (criterion IN ('fastest', 'cheapest', 'transfers', 'sustainable')),
+                    ADD CONSTRAINT itineraries_valid
+                        CHECK (total_minutes > 0 AND total_distance_meters > 0 AND total_cost_cents >= 0 AND transfers >= 0)
+            SQL);
+        }
 
         // `minutes` já inclui a espera e o tempo de integração.
         Schema::create('itinerary_steps', function (Blueprint $table) {
@@ -75,13 +79,15 @@ return new class extends Migration
             $table->unique(['itinerary_id', 'sequence']);
         });
 
-        DB::statement(<<<'SQL'
-            ALTER TABLE itinerary_steps
-                ADD CONSTRAINT itinerary_steps_valid
-                    CHECK (sequence > 0 AND minutes > 0 AND distance_meters > 0 AND cost_cents >= 0
-                           AND wait_minutes >= 0 AND transfer_minutes >= 0
-                           AND wait_minutes + transfer_minutes <= minutes)
-        SQL);
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement(<<<'SQL'
+                ALTER TABLE itinerary_steps
+                    ADD CONSTRAINT itinerary_steps_valid
+                        CHECK (sequence > 0 AND minutes > 0 AND distance_meters > 0 AND cost_cents >= 0
+                               AND wait_minutes >= 0 AND transfer_minutes >= 0
+                               AND wait_minutes + transfer_minutes <= minutes)
+            SQL);
+        }
     }
 
     public function down(): void

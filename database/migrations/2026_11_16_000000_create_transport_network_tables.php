@@ -14,7 +14,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement('CREATE EXTENSION IF NOT EXISTS postgis');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('CREATE EXTENSION IF NOT EXISTS postgis');
+        }
 
         Schema::create('transport_modes', function (Blueprint $table) {
             $table->id();
@@ -33,22 +35,28 @@ return new class extends Migration
             $table->boolean('accessible')->default(true);
             $table->smallInteger('bikes_available')->nullable();
             $table->smallInteger('docks_available')->nullable();
-            $table->geography('location', subtype: 'point', srid: 4326)
-                ->nullable()
-                ->storedAs('ST_SetSRID(ST_MakePoint(longitude::double precision, latitude::double precision), 4326)::geography');
+            if (DB::getDriverName() === 'pgsql') {
+                $table->geography('location', subtype: 'point', srid: 4326)
+                    ->nullable()
+                    ->storedAs('ST_SetSRID(ST_MakePoint(longitude::double precision, latitude::double precision), 4326)::geography');
+            }
             $table->boolean('tactile_paving')->default(false);
             $table->boolean('visual_signs')->default(false);
 
-            $table->spatialIndex('location', 'stops_location_gist');
+            if (DB::getDriverName() === 'pgsql') {
+                $table->spatialIndex('location', 'stops_location_gist');
+            }
         });
 
-        DB::statement(<<<'SQL'
-            ALTER TABLE stops
-                ADD CONSTRAINT stops_coordinates
-                    CHECK (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180),
-                ADD CONSTRAINT stops_bike_counts
-                    CHECK (bikes_available >= 0 AND docks_available >= 0)
-        SQL);
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement(<<<'SQL'
+                ALTER TABLE stops
+                    ADD CONSTRAINT stops_coordinates
+                        CHECK (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180),
+                    ADD CONSTRAINT stops_bike_counts
+                        CHECK (bikes_available >= 0 AND docks_available >= 0)
+            SQL);
+        }
 
         Schema::create('lines', function (Blueprint $table) {
             $table->id();
@@ -64,7 +72,9 @@ return new class extends Migration
             $table->unique(['id', 'transport_mode_id']);
         });
 
-        DB::statement('ALTER TABLE lines ADD CONSTRAINT lines_valid CHECK (frequency_minutes > 0 AND fare_cents >= 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE lines ADD CONSTRAINT lines_valid CHECK (frequency_minutes > 0 AND fare_cents >= 0)');
+        }
 
         Schema::create('connections', function (Blueprint $table) {
             $table->id();
@@ -78,7 +88,9 @@ return new class extends Migration
             $table->boolean('accessible')->default(true);
             $table->boolean('has_stairs')->default(false);
             $table->boolean('adapted')->default(true);
-            $table->geometry('path', subtype: 'linestring', srid: 4326)->nullable();
+            if (DB::getDriverName() === 'pgsql') {
+                $table->geometry('path', subtype: 'linestring', srid: 4326)->nullable();
+            }
             $table->boolean('audible_signals')->default(false);
             $table->boolean('visual_signs')->default(false);
 
@@ -88,20 +100,24 @@ return new class extends Migration
 
             $table->index(['from_stop_id', 'transport_mode_id']);
             $table->index(['line_id', 'transport_mode_id']);
-            $table->spatialIndex('path', 'connections_path_gist');
+            if (DB::getDriverName() === 'pgsql') {
+                $table->spatialIndex('path', 'connections_path_gist');
+            }
         });
 
-        DB::statement(<<<'SQL'
-            ALTER TABLE connections
-                -- Várias linhas podem atender o mesmo trecho; sem linha, um trecho por modal.
-                ADD CONSTRAINT connections_stops_mode_line_unique
-                    UNIQUE NULLS NOT DISTINCT (from_stop_id, to_stop_id, transport_mode_id, line_id),
-                ADD CONSTRAINT connections_valid
-                    CHECK (from_stop_id <> to_stop_id AND minutes > 0 AND distance_meters > 0 AND boarding_fare_cents >= 0),
-                -- Com linha, cobra a tarifa da linha; sem linha, a própria.
-                ADD CONSTRAINT connections_fare_source
-                    CHECK ((line_id IS NULL) <> (boarding_fare_cents IS NULL))
-        SQL);
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement(<<<'SQL'
+                ALTER TABLE connections
+                    -- Várias linhas podem atender o mesmo trecho; sem linha, um trecho por modal.
+                    ADD CONSTRAINT connections_stops_mode_line_unique
+                        UNIQUE NULLS NOT DISTINCT (from_stop_id, to_stop_id, transport_mode_id, line_id),
+                    ADD CONSTRAINT connections_valid
+                        CHECK (from_stop_id <> to_stop_id AND minutes > 0 AND distance_meters > 0 AND boarding_fare_cents >= 0),
+                    -- Com linha, cobra a tarifa da linha; sem linha, a própria.
+                    ADD CONSTRAINT connections_fare_source
+                        CHECK ((line_id IS NULL) <> (boarding_fare_cents IS NULL))
+            SQL);
+        }
 
         Schema::create('integrations', function (Blueprint $table) {
             $table->id();
@@ -116,15 +132,19 @@ return new class extends Migration
             $table->unique(['stop_id', 'from_mode_id', 'to_mode_id']);
         });
 
-        DB::statement('ALTER TABLE integrations ADD CONSTRAINT integrations_valid CHECK (transfer_minutes >= 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE integrations ADD CONSTRAINT integrations_valid CHECK (transfer_minutes >= 0)');
+        }
 
         Schema::create('network_versions', function (Blueprint $table) {
             $table->smallInteger('id')->primary();
             $table->string('version', 36);
         });
 
-        DB::statement('ALTER TABLE network_versions ADD CONSTRAINT network_versions_single_row CHECK (id = 1)');
-        DB::statement('INSERT INTO network_versions (id, version) VALUES (1, gen_random_uuid()::text)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE network_versions ADD CONSTRAINT network_versions_single_row CHECK (id = 1)');
+        }
+        DB::table('network_versions')->insert(['id' => 1, 'version' => (string) Illuminate\Support\Str::uuid()]);
     }
 
     public function down(): void

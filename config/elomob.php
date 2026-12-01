@@ -6,7 +6,7 @@ return [
     'timezone' => env('ELOMOB_TIMEZONE', 'America/Recife'),
 
     // Carga demonstrativa usada pelo DatabaseSeeder (mesma do script entregue).
-    'seed_sql_path' => env('ELOMOB_SEED_SQL', base_path('../database/sql/02_seed.sql')),
+    'seed_sql_path' => env('ELOMOB_SEED_SQL', database_path('sql/02_seed.sql')),
 
     // Por quanto tempo a rede carregada fica no cache sob cada versão.
     'network_cache_ttl_minutes' => (int) env('ELOMOB_NETWORK_CACHE_TTL', 1440),

@@ -25,8 +25,6 @@ Route::middleware('guest')->group(function () {
 
     Route::get('auth/google', [GoogleAuthController::class, 'redirect'])
         ->middleware('throttle:20,1')->name('google.redirect');
-    Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])
-        ->middleware('throttle:20,1')->name('google.callback');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
@@ -42,7 +40,12 @@ Route::middleware('guest')->group(function () {
         ->name('password.store');
 });
 
+Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])
+    ->middleware('throttle:20,1')->name('google.callback');
+
 Route::middleware('auth')->group(function () {
+    Route::post('auth/google/confirm', [GoogleAuthController::class, 'confirm'])
+        ->middleware('throttle:10,1')->name('google.confirm');
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');
 

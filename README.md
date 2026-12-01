@@ -1,4 +1,4 @@
-# ELOMOB · API (Laravel)
+# ELOMOB · Site e API (Laravel)
 
 API REST do ELOMOB: rede de transporte do Recife, planejador de trajetos com
 acessibilidade e integração tarifária, contas e favoritos. Banco PostgreSQL 16+
@@ -6,14 +6,14 @@ com PostGIS; autenticação por token com Laravel Sanctum.
 
 ## Requisitos
 
-- PHP 8.3+ com as extensões `pdo_pgsql`, `mbstring`, `openssl`, `intl`, `fileinfo` e `zip`
+- PHP 8.4.1+ com as extensões `pdo_pgsql`, `mbstring`, `openssl`, `intl`, `fileinfo` e `zip`
 - Composer 2
+- Node.js 24 e npm
 - PostgreSQL 16+ com PostGIS 3
 
 ## Primeira execução
 
 ```bash
-cd backend
 composer install
 cp .env.example .env
 php artisan key:generate
@@ -38,14 +38,18 @@ psql -U postgres -d elomob -c "CREATE EXTENSION IF NOT EXISTS postgis;"
 ```
 
 Depois rode as migrations com a carga demonstrativa, que vem de
-`../database/sql/02_seed.sql`:
+`database/sql/02_seed.sql`. Execute da raiz do repositório:
 
 ```bash
 php artisan migrate --seed
+npm ci
+npm run build
 php artisan serve
 ```
 
-`GET http://127.0.0.1:8000/api/health` confirma a conexão com o banco e o PostGIS.
+Abra `http://localhost:8000` para selecionar paradas e calcular itinerários. O histórico mostra as buscas feitas na conta. `GET http://localhost:8000/api/health` confirma a disponibilidade da rede.
+
+Em bancos que já têm os dados demonstrativos, execute apenas `php artisan migrate` ao atualizar. A pasta `backend/` contém uma versão anterior da API.
 
 ## Configuração em produção
 

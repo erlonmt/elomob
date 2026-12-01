@@ -28,17 +28,15 @@ Route::get('/porque', function () {
 
 // Rota de Resultados
 Route::get('/resultados', [TripSearchController::class, 'create'])->name('resultados');
-Route::post('/resultados', [TripSearchController::class, 'search'])->name('resultados.search');
+Route::post('/resultados', [TripSearchController::class, 'search'])
+    ->middleware('throttle:30,1')->name('resultados.search');
 
 // Rota de Detalhes da Viagem
-Route::get('/detalhes-viagem', function () {
-    return view('detalhes-viagem');
-})->name('detalhes-viagem');
+Route::get('/detalhes-viagem/{itinerary}', [TripSearchController::class, 'show'])->name('detalhes-viagem');
 
 // Rota do Histórico
-Route::get('/historico', function () {
-    return view('historico');
-})->middleware(['auth', 'cache.headers:private;no_store'])->name('historico');
+Route::get('/historico', [TripSearchController::class, 'history'])
+    ->middleware(['auth', 'cache.headers:private;no_store'])->name('historico');
 
 // 👇 NOVA ROTA DE TERMOS E PRIVACIDADE 👇
 Route::get('/termos', function () {
@@ -52,7 +50,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/recompensas/trajetos', [RewardsController::class, 'recordTrip'])->name('rewards.trips.store');
     Route::post('/recompensas/resgates', [RewardsController::class, 'redeem'])->name('rewards.redeem');
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->middleware('cache.headers:private;no_store')->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });

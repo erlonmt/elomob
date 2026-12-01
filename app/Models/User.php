@@ -19,7 +19,7 @@ class User extends Authenticatable
         'name', 'email', 'password', 'preferred_route', 'transport_modes', 'accessibility_needs',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'google_id'];
 
     protected $attributes = [
         'preferred_route' => 'fastest',

@@ -47,7 +47,16 @@ php artisan serve
 
 `GET http://127.0.0.1:8000/api/health` confirma a conexão com o banco e o PostGIS.
 
-## Endpoints
+## Entrar com Google no site
+
+1. No [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure a tela de consentimento e crie um cliente OAuth do tipo **Aplicativo da Web**. Se o app estiver em teste com público externo, adicione os e-mails à lista de usuários de teste.
+2. Autorize a URI `http://localhost:8000/auth/google/callback` no cliente. Utilize o mesmo host ao abrir o site e na URI configurada, pois o navegador precisa preservar a sessão que iniciou o login.
+3. No `.env` da raiz, preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` com as credenciais do cliente e defina `GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback`.
+4. Na raiz, execute `composer install`, `php artisan migrate` e `php artisan config:clear`.
+
+O botão aparece nas telas de cadastro e login. Uma identidade Google nova cria uma conta quando o e-mail é verificado e está disponível. Contas já cadastradas com o mesmo e-mail continuam usando a senha ou a recuperação de acesso.
+
+## Endpoints da API
 
 | Método | Rota | Descrição |
 | --- | --- | --- |

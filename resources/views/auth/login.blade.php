@@ -16,8 +16,7 @@
         <div class="mt-4">
             <x-input-label for="password" :value="__('Senha')" />
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
+            <x-password-input id="password" class="block mt-1 w-full"
                             name="password"
                             required autocomplete="current-password" />
 
@@ -44,4 +43,5 @@
             </x-primary-button>
         </div>
     </form>
+    <x-google-sign-in />
 </x-guest-layout>

@@ -4,10 +4,14 @@
 --   psql -U postgres -h 127.0.0.1 -f database/sql/00_create_database.sql
 --
 -- Cria o usuário e o banco `elomob` e ativa o PostGIS, que só um superusuário
--- pode ativar. A senha `elomob` é apenas para desenvolvimento local.
+-- pode ativar. O psql solicita a senha da nova conta interativamente.
 -- =============================================================================
 
-CREATE ROLE elomob LOGIN PASSWORD 'elomob';
+\set ON_ERROR_STOP on
+BEGIN;
+CREATE ROLE elomob LOGIN;
+\password elomob
+COMMIT;
 CREATE DATABASE elomob OWNER elomob;
 
 \connect elomob

@@ -51,6 +51,6 @@ class AuthController extends Controller
             'token' => $token,
             'token_type' => 'Bearer',
             'user' => new UserResource($user->refresh()),
-        ], $status);
+        ], $status, ['Cache-Control' => 'private, no-store']);
     }
 }

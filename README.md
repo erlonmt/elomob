@@ -10,6 +10,7 @@ com PostGIS; autenticação por token com Laravel Sanctum.
 - Composer 2
 - Node.js 24 e npm
 - PostgreSQL 16+ com PostGIS 3
+- Para a suíte de testes, habilite também `pdo_sqlite`.
 
 ## Primeira execução
 
@@ -18,6 +19,9 @@ composer install
 cp .env.example .env
 php artisan key:generate
 ```
+
+No PowerShell, use `Copy-Item .env.example .env` na primeira instalação.
+Se o ambiente já estiver configurado, reutilize o `.env` e a chave existente.
 
 No `.env`, aponte para o PostgreSQL:
 
@@ -30,12 +34,19 @@ DB_USERNAME=elomob
 DB_PASSWORD=
 ```
 
-Criar a extensão PostGIS exige um superusuário. Faça isso uma vez, como `postgres`,
-depois de criar o banco:
+Para criar um banco local novo, execute o script de provisionamento como
+administrador do PostgreSQL. O `psql` vai pedir a senha do novo usuário
+`elomob`. Use a mesma senha em `DB_PASSWORD`.
 
 ```bash
-psql -U postgres -d elomob -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -f database/sql/00_create_database.sql
 ```
+
+Quando o PostgreSQL estiver disponível pela porta local `55432`, use
+`DB_PORT=55432` e passe `-p 55432` ao `psql`. O repositório atual não inclui um
+Compose. Se usar um container externo com PostGIS, a porta publicada no host
+deve corresponder a `DB_PORT` quando o Laravel roda no host. Se ambos estiverem
+na mesma rede Docker, use o nome do serviço do banco e a porta interna.
 
 Depois rode as migrations com a carga demonstrativa, que vem de
 `database/sql/02_seed.sql`. Execute da raiz do repositório:
@@ -51,10 +62,18 @@ Abra `http://localhost:8000` para selecionar paradas e calcular itinerários. O 
 
 Em bancos que já têm os dados demonstrativos, execute apenas `php artisan migrate` ao atualizar. A pasta `backend/` contém uma versão anterior da API.
 
+Deixe `ELOMOB_SEED_SQL` vazio para usar o arquivo demonstrativo do
+repositório em Windows, Linux ou macOS. Use `npm run dev` em outro terminal
+para compilar o frontend durante o desenvolvimento. Para validar o projeto,
+execute `php artisan test`, `php artisan route:list`, `composer audit --locked`,
+`npm audit` e `npm run build`.
+
 ## Configuração em produção
 
 - Aponte a raiz do servidor web para `public/` e use HTTPS. Mantenha `.env`, backups e logs fora de qualquer diretório servido.
 - Defina `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true` e `APP_URL` com a URL HTTPS. Configure uma senha exclusiva para o banco e guarde as credenciais do Google e do SMTP no ambiente de produção.
+- Use um gerenciador de segredos ou variáveis injetadas no servidor. Variáveis `VITE_*` são públicas. Use uma `APP_KEY` exclusiva por ambiente e planeje a rotação com antecedência, pois ela afeta sessões e dados criptografados.
+- Para PostgreSQL remoto, configure TLS com verificação do servidor quando suportado pela infraestrutura. Aplique as migrations com `php artisan migrate --force` no processo de implantação. Execute `npm ci` e `npm run build` no build de produção e agende `php artisan schedule:run` a cada minuto.
 - Configure o SMTP para entregar os links de recuperação. Em desenvolvimento, `MAIL_MAILER=array` pode descartar as mensagens em memória. Exclua dos logs do servidor e do proxy os caminhos dos links de redefinição e os corpos das requisições de autenticação e busca.
 - Após atualizar as variáveis de produção, execute `php artisan config:cache` e reinicie os processos persistentes.
 
@@ -64,6 +83,7 @@ Em bancos que já têm os dados demonstrativos, execute apenas `php artisan migr
 2. Autorize a URI `http://localhost:8000/auth/google/callback` no cliente. Utilize o mesmo host ao abrir o site e na URI configurada, pois o navegador precisa preservar a sessão que iniciou o login.
 3. No `.env` da raiz, preencha `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` com as credenciais do cliente e defina `GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback`.
 4. Na raiz, execute `composer install`, `php artisan migrate` e `php artisan config:clear`.
+5. Em produção, autorize no Google a URL HTTPS exata do callback, com o mesmo domínio de `APP_URL`, e configure essa URL em `GOOGLE_REDIRECT_URI`.
 
 O botão aparece nas telas de cadastro e login. Uma identidade Google nova cria uma conta quando o e-mail é verificado e está disponível. Contas já cadastradas com o mesmo e-mail continuam usando a senha ou a recuperação de acesso.
 

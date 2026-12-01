@@ -12,6 +12,8 @@ class LineController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
+        $request->validate(['mode' => ['nullable', 'string', 'max:120']]);
+
         $lines = Line::query()
             ->with('transportMode')
             ->when($request->filled('mode'), fn ($q) => $q->whereHas(

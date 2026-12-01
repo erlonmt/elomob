@@ -42,6 +42,11 @@ class User extends Authenticatable
         return $this->hasMany(SavedPlace::class);
     }
 
+    public function rewardEntries(): HasMany
+    {
+        return $this->hasMany(RewardEntry::class);
+    }
+
     public function tripSearches(): HasMany
     {
         return $this->hasMany(TripSearch::class);

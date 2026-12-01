@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RewardsController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TripSearchController;
 
@@ -45,6 +46,10 @@ Route::get('/termos', function () {
 // 👆 FIM DA NOVA ROTA 👆
 
 Route::middleware('auth')->group(function () {
+    Route::get('/recompensas', [RewardsController::class, 'index'])->name('rewards.index');
+    Route::post('/recompensas/trajetos', [RewardsController::class, 'recordTrip'])->name('rewards.trips.store');
+    Route::post('/recompensas/resgates', [RewardsController::class, 'redeem'])->name('rewards.redeem');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

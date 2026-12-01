@@ -30,7 +30,7 @@
                 border-bottom: 1px solid #e2e8f0; 
             }
             .logo { font-size: 32px; font-weight: 900; color: #2563eb; text-decoration: none; letter-spacing: -1px; }
-            nav { display: flex; align-items: center; gap: 24px; }
+            nav { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 12px 24px; }
             nav a { text-decoration: none; color: #475569; font-weight: 700; font-size: 16px; transition: color 0.2s; }
             nav a:hover { color: #2563eb; }
             .btn-logout { 
@@ -74,6 +74,7 @@
             <a href="/" class="logo">Elomob</a>
             <nav>
                 <a href="{{ url('/dashboard') }}">Dashboard</a>
+                <a href="{{ route('rewards.index') }}">Recompensas</a>
                 <a href="{{ route('profile.edit') }}">Perfil</a>
                 <form method="POST" action="{{ route('logout') }}" style="margin:0;">
                     @csrf
@@ -103,6 +104,7 @@
                 <div>
                     <h5>Conta</h5>
                     <a href="{{ url('/dashboard') }}">Dashboard</a>
+                    <a href="{{ route('rewards.index') }}">Recompensas</a>
                     <a href="{{ route('profile.edit') }}">O Meu Perfil</a>
                 </div>
                 <div>

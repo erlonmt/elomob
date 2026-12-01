@@ -16,30 +16,14 @@ class HealthController extends Controller
     public function __invoke(NetworkRepository $networks): JsonResponse
     {
         try {
-            $postgis = DB::scalar('SELECT postgis_lib_version()');
+            DB::scalar('SELECT postgis_lib_version()');
+            $networks->currentVersion();
 
-            return response()->json([
-                'status' => 'ok',
-                'database' => [
-                    'connected' => true,
-                    'server' => DB::scalar('SHOW server_version'),
-                    'postgis' => $postgis,
-                ],
-                'network' => [
-                    'version' => $networks->currentVersion(),
-                    'stops' => DB::table('stops')->count(),
-                    'lines' => DB::table('lines')->count(),
-                    'connections' => DB::table('connections')->count(),
-                    'integrations' => DB::table('integrations')->count(),
-                ],
-            ]);
+            return response()->json(['status' => 'ok'], headers: ['Cache-Control' => 'no-store']);
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json([
-                'status' => 'error',
-                'database' => ['connected' => false],
-            ], 503);
+            return response()->json(['status' => 'error'], 503, ['Cache-Control' => 'no-store']);
         }
     }
 }

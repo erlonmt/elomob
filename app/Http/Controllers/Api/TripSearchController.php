@@ -41,6 +41,7 @@ class TripSearchController extends Controller
         }
 
         return $resource->response()
+            ->header('Cache-Control', 'private, no-store')
             ->setStatusCode(201);
     }
 

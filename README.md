@@ -47,6 +47,13 @@ php artisan serve
 
 `GET http://127.0.0.1:8000/api/health` confirma a conexão com o banco e o PostGIS.
 
+## Configuração em produção
+
+- Aponte a raiz do servidor web para `public/` e use HTTPS. Mantenha `.env`, backups e logs fora de qualquer diretório servido.
+- Defina `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true` e `APP_URL` com a URL HTTPS. Configure uma senha exclusiva para o banco e guarde as credenciais do Google e do SMTP no ambiente de produção.
+- Configure o SMTP para entregar os links de recuperação. Em desenvolvimento, `MAIL_MAILER=array` pode descartar as mensagens em memória. Exclua dos logs do servidor e do proxy os caminhos dos links de redefinição e os corpos das requisições de autenticação e busca.
+- Após atualizar as variáveis de produção, execute `php artisan config:cache` e reinicie os processos persistentes.
+
 ## Entrar com Google no site
 
 1. No [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure a tela de consentimento e crie um cliente OAuth do tipo **Aplicativo da Web**. Se o app estiver em teste com público externo, adicione os e-mails à lista de usuários de teste.
@@ -60,7 +67,7 @@ O botão aparece nas telas de cadastro e login. Uma identidade Google nova cria 
 
 | Método | Rota | Descrição |
 | --- | --- | --- |
-| GET | `/api/health` | Conexão com o banco, versão do PostGIS e tamanho da rede |
+| GET | `/api/health` | Estado do serviço, com HTTP 200 ou 503 |
 | GET | `/api/transport-modes` | Modais |
 | GET | `/api/stops` | Paradas; `?lat=&lng=&radius=` ordena por distância (PostGIS), `?q=` filtra pelo nome, `?mode=` pelo modal |
 | GET | `/api/stops/{id}` | Parada com as linhas que a atendem |

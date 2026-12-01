@@ -52,10 +52,11 @@
 
     <!-- Barra de Pesquisa Rápida -->
     <div class="search-bar">
-        <form class="search-inner" method="GET" action="{{ route('resultados') }}">
-            <input type="text" name="origem" value="{{ request('origem', 'Origem') }}" placeholder="Origem" required>
-            <input type="text" name="destino" value="{{ request('destino', 'Destino') }}" placeholder="Destino" required>
-            <input type="date" name="data" value="{{ request('data', date('Y-m-d')) }}" required>
+        <form class="search-inner" method="POST" action="{{ route('resultados.search') }}">
+            @csrf
+            <input type="text" name="origem" value="{{ $origem ?? '' }}" placeholder="Origem" maxlength="255" required>
+            <input type="text" name="destino" value="{{ $destino ?? '' }}" placeholder="Destino" maxlength="255" required>
+            <input type="date" name="data" value="{{ $data ?? '' }}" required>
             <button type="submit">Pesquisar</button>
         </form>
     </div>
@@ -63,10 +64,12 @@
     <!-- Resultados -->
     <div class="main-content">
         <h1 class="page-title">Resultados da Pesquisa</h1>
-        <p class="page-subtitle">
-            A mostrar opções de <strong>{{ $origem ?? 'Centro' }}</strong> para <strong>{{ $destino ?? 'Aeroporto' }}</strong> 
-            em {{ isset($data) ? date('d/m/Y', strtotime($data)) : date('d/m/Y') }}.
-        </p>
+        @if (isset($data))
+            <p class="page-subtitle">
+                A mostrar opções de <strong>{{ $origem }}</strong> para <strong>{{ $destino }}</strong>
+                em {{ date('d/m/Y', strtotime($data)) }}.
+            </p>
+        @endif
 
         <div class="trip-list">
             {{-- O loop abaixo vai criar os cartões com os dados vindos do Back-end --}}
@@ -86,12 +89,12 @@
                     </div>
                     <div class="trip-price">
                         <div class="price"><span>R$</span> {{ $viagem['preco'] }}</div>
-                        <a href="{{ route('detalhes-viagem', ['origem' => $viagem['origem'], 'destino' => $viagem['destino'], 'data' => $viagem['data']]) }}" class="btn-buy" style="background: {{ $viagem['cor'] }};">Selecionar</a>
+                        <a href="{{ route('detalhes-viagem') }}" class="btn-buy" style="background: {{ $viagem['cor'] }};">Selecionar</a>
                     </div>
                 </div>
             @empty
                 <div style="text-align: center; padding: 40px; background: #fff; border-radius: 20px; border: 1px solid #e2e8f0;">
-                    <p style="color: #64748b; font-size: 18px;">Nenhuma viagem encontrada para esta pesquisa. Tente outra origem ou destino.</p>
+                    <p style="color: #64748b; font-size: 18px;">Preencha a origem, o destino e a data para pesquisar.</p>
                 </div>
             @endforelse
         </div>

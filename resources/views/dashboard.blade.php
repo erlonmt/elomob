@@ -11,7 +11,8 @@
             </div>
 
             <!-- Barra de Pesquisa Rápida -->
-            <form method="GET" action="{{ route('resultados') }}" style="display: flex; flex-direction: column; gap: 10px; background: #fff; padding: 15px; border-radius: 16px; width: 100%; max-width: 400px; position: relative; z-index: 1; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <form method="POST" action="{{ route('resultados.search') }}" style="display: flex; flex-direction: column; gap: 10px; background: #fff; padding: 15px; border-radius: 16px; width: 100%; max-width: 400px; position: relative; z-index: 1; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                @csrf
                 <div style="display: flex; gap: 10px;">
                     <input type="text" name="origem" placeholder="Origem" required style="flex: 1; padding: 14px; border: none; background: #f1f5f9; border-radius: 8px; outline: none; font-family: inherit;">
                     <input type="text" name="destino" placeholder="Destino" required style="flex: 1; padding: 14px; border: none; background: #f1f5f9; border-radius: 8px; outline: none; font-family: inherit;">

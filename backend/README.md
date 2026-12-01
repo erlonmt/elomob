@@ -51,7 +51,7 @@ php artisan serve
 
 | Método | Rota | Descrição |
 | --- | --- | --- |
-| GET | `/api/health` | Conexão com o banco, versão do PostGIS e tamanho da rede |
+| GET | `/api/health` | Estado do serviço, com HTTP 200 ou 503 |
 | GET | `/api/transport-modes` | Modais |
 | GET | `/api/stops` | Paradas; `?lat=&lng=&radius=` ordena por distância (PostGIS), `?q=` filtra pelo nome, `?mode=` pelo modal |
 | GET | `/api/stops/{id}` | Parada com as linhas que a atendem |

@@ -30,6 +30,21 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
+    public function test_reset_response_does_not_reveal_whether_an_email_is_registered(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $this->from(route('password.request'))->post(route('password.email'), ['email' => $user->email])
+            ->assertRedirect(route('password.request'))->assertSessionHasNoErrors();
+        $status = session('status');
+        $this->assertNotEmpty($status);
+
+        $this->from(route('password.request'))->post(route('password.email'), ['email' => 'unknown@example.com'])
+            ->assertRedirect(route('password.request'))->assertSessionHasNoErrors()
+            ->assertSessionHas('status', $status);
+    }
+
     public function test_reset_password_screen_can_be_rendered(): void
     {
         Notification::fake();

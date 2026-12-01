@@ -212,10 +212,11 @@
         <h1>A nova era da mobilidade urbana</h1>
         <p>Encontre o trajeto perfeito, compare opções em tempo real e viaje com o conforto que você merece.</p>
 
-        <form class="search" method="GET" action="{{ route('resultados') }}">
-            <input type="text" name="origem"  placeholder="De onde você está?" value="{{ request('origem') }}" required>
-            <input type="text" name="destino" placeholder="Para onde vamos?" value="{{ request('destino') }}" required>
-            <input type="date" name="data" value="{{ request('data') }}" required>
+        <form class="search" method="POST" action="{{ route('resultados.search') }}">
+            @csrf
+            <input type="text" name="origem" placeholder="De onde você está?" maxlength="255" required>
+            <input type="text" name="destino" placeholder="Para onde vamos?" maxlength="255" required>
+            <input type="date" name="data" required>
             <button type="submit">Pesquisar</button>
         </form>
     </section>

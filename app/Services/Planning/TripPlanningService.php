@@ -20,6 +20,8 @@ class TripPlanningService
     public function __construct(
         private readonly NetworkRepository $networks,
         private readonly RoutePlanner $planner,
+        private readonly FloodAlerts $floods,
+        private readonly DepartureAdvisor $advisor,
     ) {}
 
     /**
@@ -39,9 +41,27 @@ class TripPlanningService
             needs: array_map(AccessibilityNeed::from(...), $needs),
         );
 
+        $originId = (int) $input['origin_id'];
+        $destinationId = (int) $input['destination_id'];
+
+        // Paradas alagadas viram desvio; origem e destino não têm como ser evitados.
+        $flooded = $this->floods->activeStops();
+        $avoid = array_values(array_diff(array_keys($flooded), [$originId, $destinationId]));
+        $safeOptions = $options->with(avoidStopIds: $avoid);
+
         $routes = [];
+        $onRoute = [];
         foreach (RouteCriterion::cases() as $criterion) {
-            $route = $this->planner->plan($network, (int) $input['origin_id'], (int) $input['destination_id'], $criterion, $options);
+            $route = $this->planner->plan($network, $originId, $destinationId, $criterion, $safeOptions);
+
+            // Sem caminho seco, mostra o trajeto mesmo assim e avisa do alagamento.
+            if ($route === null && $avoid !== []) {
+                $route = $this->planner->plan($network, $originId, $destinationId, $criterion, $options);
+
+                if ($route !== null) {
+                    $onRoute = [...$onRoute, ...array_intersect($network->stopsAlong($route), $avoid)];
+                }
+            }
 
             if ($route !== null) {
                 $routes[] = $route;
@@ -52,7 +72,12 @@ class TripPlanningService
             throw new NoRouteFoundException;
         }
 
-        return DB::transaction(function () use ($input, $user, $modes, $needs, $departureUtc, $routes) {
+        $insights = [
+            'flood' => $this->floodInsights($network, $originId, $destinationId, $options, $flooded, $avoid, $onRoute),
+            ...$this->advisor->advise($network, $originId, $destinationId, $safeOptions),
+        ];
+
+        return DB::transaction(function () use ($input, $user, $modes, $needs, $departureUtc, $routes, $insights) {
             $search = TripSearch::create([
                 'user_id' => $user->id,
                 'session_hash' => hash('sha256', Str::random(40)),
@@ -60,6 +85,7 @@ class TripPlanningService
                 'destination_id' => $input['destination_id'],
                 'departure_at' => $departureUtc,
                 'filters' => ['modes' => array_values($modes), 'accessibility_needs' => array_values($needs)],
+                'insights' => $insights,
             ]);
 
             foreach ($routes as $route) {
@@ -69,5 +95,36 @@ class TripPlanningService
 
             return $search;
         });
+    }
+
+    /**
+     * Quais paradas alagadas o desvio evitou (estavam no trajeto mais rápido
+     * sem desvio), quais o trajeto ainda atravessa e se origem ou destino estão
+     * alagados.
+     *
+     * @param  array<int, int>  $flooded  parada => relatos
+     * @param  list<int>  $avoid
+     * @param  list<int>  $onRoute
+     */
+    private function floodInsights(Network $network, int $originId, int $destinationId, PlanningOptions $options, array $flooded, array $avoid, array $onRoute): array
+    {
+        $avoided = [];
+
+        if ($avoid !== []) {
+            $direct = $this->planner->plan($network, $originId, $destinationId, RouteCriterion::Fastest, $options);
+            $avoided = $direct === null ? [] : array_intersect($network->stopsAlong($direct), $avoid);
+        }
+
+        $onRoute = array_values(array_unique($onRoute));
+        $avoided = array_values(array_diff(array_unique($avoided), $onRoute));
+        $endpoints = array_values(array_intersect([$originId, $destinationId], array_keys($flooded)));
+        $mentioned = array_flip([...$avoided, ...$onRoute, ...$endpoints]);
+
+        return [
+            'avoided' => $avoided,
+            'on_route' => $onRoute,
+            'endpoints' => $endpoints,
+            'reports' => array_intersect_key($flooded, $mentioned),
+        ];
     }
 }

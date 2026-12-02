@@ -6,6 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Elomob') }}</title>
+    @include('partials.favicons')
 
         <!-- Fontes -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -89,13 +90,12 @@
         </style>
     </head>
     <body class="antialiased">
+    @include('partials.splash')
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0">
             
             <!-- Logo do Elomob (Substituindo o do Laravel) -->
             <div>
-                <a href="/" style="font-size: 32px; font-weight: bold; color: #2563eb; text-decoration: none;">
-                    Elomob
-                </a>
+                <a href="/" aria-label="Elomob, página inicial"><x-brand-logo variant="full" :height="120" /></a>
             </div>
 
             <!-- Cartão Branco Central -->

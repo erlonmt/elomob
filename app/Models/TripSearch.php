@@ -18,7 +18,7 @@ class TripSearch extends Model
 
     public const GUEST_RETENTION_DAYS = 7;
 
-    protected $fillable = ['user_id', 'session_hash', 'origin_id', 'destination_id', 'filters', 'departure_at'];
+    protected $fillable = ['user_id', 'session_hash', 'origin_id', 'destination_id', 'filters', 'departure_at', 'insights'];
 
     protected $hidden = ['session_hash'];
 
@@ -26,7 +26,32 @@ class TripSearch extends Model
     {
         return [
             'filters' => 'array',
+            'insights' => 'array',
             'departure_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Paradas citadas nos avisos de alagamento, com nome e número de relatos.
+     *
+     * @return array{avoided: list<array{name: string, reports: int}>, on_route: list<array{name: string, reports: int}>, endpoints: list<array{name: string, reports: int}>}
+     */
+    public function floodWarnings(): array
+    {
+        $flood = $this->insights['flood'] ?? [];
+        $reports = $flood['reports'] ?? [];
+        $ids = array_unique(array_merge($flood['avoided'] ?? [], $flood['on_route'] ?? [], $flood['endpoints'] ?? []));
+        $names = $ids === [] ? [] : Stop::whereIn('id', $ids)->pluck('name', 'id')->all();
+
+        $describe = fn (array $list) => array_values(array_filter(array_map(
+            fn ($id) => isset($names[$id]) ? ['name' => $names[$id], 'reports' => (int) ($reports[$id] ?? 0)] : null,
+            $list,
+        )));
+
+        return [
+            'avoided' => $describe($flood['avoided'] ?? []),
+            'on_route' => $describe($flood['on_route'] ?? []),
+            'endpoints' => $describe($flood['endpoints'] ?? []),
         ];
     }
 

@@ -95,6 +95,37 @@ No painel, gestores registram embarques, lotação, viagens realizadas e meta po
 
 O ranking de demanda usa embarques medidos. Baixa oferta compara as viagens observadas à meta informada. Registros acima da capacidade ou abaixo da meta sinalizam linhas para avaliar reforço. Os relatos de alagamento são indicações para verificação em campo. A satisfação resume as respostas voluntárias, com média e proporção de notas 4 e 5.
 
+## Rotas inteligentes
+
+A busca usa os dados que os passageiros e os gestores já enviam para dar avisos úteis. Os avisos de cada busca ficam na coluna `insights` de `trip_searches` (rode `php artisan migrate`).
+
+| Recurso | Como funciona | Exemplo na tela |
+| --- | --- | --- |
+| Rota anti-alagamento | Evita paradas com alagamento relatado em `/participacao` hoje ou ontem (`ELOMOB_FLOOD_ALERT_DAYS`). Sem caminho seco, mostra a rota e avisa. | "Desviamos de alagamento. As rotas evitam Derby (2 relatos)." |
+| Lotação prevista | Compara a lotação registrada no painel de gestão, na mesma linha e hora, nos últimos 30 dias (mínimo de 3 registros). | "Costuma lotar às 8h" |
+| Melhor hora para sair | Calcula saídas a cada 10 min na hora seguinte e sugere a que economiza 5 min ou mais. | "Melhor hora para sair: 08:30. A viagem leva 20 min, 25 min a menos." |
+| Linha encerrando | Avisa quando uma linha do trajeto encerra até 1 h depois do embarque. | "A linha 081 encerra às 22:30. Se atrasar, o trajeto muda." |
+| Paradas perto de mim | O botão "Usar minha localização" pega o GPS do navegador e escolhe a parada mais próxima pela API `/api/stops?lat=&lng=` (PostGIS). A posição não é guardada. | "Parada mais próxima: Boa Viagem, a 78 m a pé." |
+| Onde pegar o ônibus | Nos detalhes do trajeto, lista as paradas da mesma linha. "Embarcar aqui" refaz a busca a partir da parada escolhida. | "A linha 081 também passa por estas paradas." |
+
+### Google Maps
+
+Os links "Como chegar" abrem a rota a pé no Google Maps e não precisam de chave. O mapa embutido, na busca pela localização, só aparece com a chave da Maps Embed API no `.env`:
+
+```dotenv
+GOOGLE_MAPS_EMBED_KEY=
+```
+
+A chave fica visível no navegador, então restrinja-a ao domínio do site no Google Cloud.
+
+### Identidade visual
+
+A logo fica em `public/images` (horizontal, completa, ícone, nome e favicons) e é usada pelo componente `<x-brand-logo>`. Os efeitos ficam em `public/css/elomob-ui.css` (botões que "inflam" ao passar o mouse) e em `resources/views/partials/splash.blade.php` (entrada com a logo, uma vez por sessão). Quem ativa "reduzir movimento" no sistema não vê as animações.
+
+### Tarifas da carga demonstrativa
+
+Ônibus a R$ 4,50 (Anel A do Grande Recife, desde fevereiro de 2026) e metrô a R$ 4,25. Táxi e aplicativo são estimativas fixas. Para atualizar um banco local já populado, rode `php artisan migrate:fresh --seed`, que apaga os dados locais.
+
 ## Endpoints da API
 
 | Método | Rota | Descrição |

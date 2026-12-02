@@ -26,6 +26,7 @@
         
         .trip-card.fastest { border-left-color: #2563eb; }
         .trip-card.cheapest { border-left-color: #10b981; }
+        .trip-card.transfers { border-left-color: #f59e0b; }
         .trip-card.sustainable { border-left-color: #8b5cf6; }
 
         .trip-info h3 { font-size: 22px; color: #0f172a; margin-bottom: 12px; font-weight: 800; }
@@ -71,6 +72,7 @@
                     · {{ $search->departure_at->timezone(config('elomob.timezone'))->format('d/m/Y H:i') }}
                 @endif
             </p>
+            <x-trip-insights :search="$search" />
         @endif
 
         <div class="trip-list">
@@ -83,10 +85,11 @@
                             <span>{{ $itinerary->total_minutes }} min</span>
                             <span>{{ $itinerary->transfers }} {{ $itinerary->transfers === 1 ? 'troca' : 'trocas' }}</span>
                         </div>
+                        <x-crowding-badge :forecast="$crowding[$itinerary->id] ?? null" />
                     </div>
                     <div class="trip-price">
                         <div class="price"><span>R$</span> {{ number_format($itinerary->total_cost_cents / 100, 2, ',', '.') }}</div>
-                        <a href="{{ route('detalhes-viagem', $itinerary) }}" class="btn-buy">Ver trajeto</a>
+                        <a href="{{ route('detalhes-viagem', $itinerary) }}" class="btn-buy">Escolher esta opção</a>
                     </div>
                 </div>
             @empty

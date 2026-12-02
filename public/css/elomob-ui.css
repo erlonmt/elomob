@@ -1,0 +1,53 @@
+/*
+ * Elomob · efeitos de interface compartilhados por todas as páginas.
+ *
+ * "Inflar": botões e links com cara de botão crescem um pouco, com leve
+ * repique, ao passar o mouse ou receber foco pelo teclado. O seletor começa
+ * com "html body" para vencer os estilos de cada página sem usar !important.
+ */
+
+html body button:not(:disabled),
+html body [type="submit"]:not(:disabled),
+html body a[class*="btn"],
+html body .mobile-menu-btn {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+html body button:not(:disabled):hover,
+html body button:not(:disabled):focus-visible,
+html body [type="submit"]:not(:disabled):hover,
+html body a[class*="btn"]:hover,
+html body a[class*="btn"]:focus-visible {
+    transform: scale(1.06);
+}
+
+html body button:not(:disabled):active,
+html body a[class*="btn"]:active {
+    transform: scale(0.97);
+    transition-duration: 0.1s;
+}
+
+/* O menu do celular é só um ícone: infla um pouco mais. */
+html body .mobile-menu-btn:hover,
+html body .mobile-menu-btn:focus-visible {
+    transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body button,
+    html body [type="submit"],
+    html body a[class*="btn"],
+    html body .mobile-menu-btn {
+        transition: none;
+    }
+
+    html body button:hover,
+    html body button:focus-visible,
+    html body [type="submit"]:hover,
+    html body a[class*="btn"]:hover,
+    html body a[class*="btn"]:focus-visible,
+    html body button:active,
+    html body a[class*="btn"]:active {
+        transform: none;
+    }
+}

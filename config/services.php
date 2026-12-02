@@ -34,6 +34,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Mapa embutido (Maps Embed API). Sem chave, o site mostra só o link que
+    // abre a rota no Google Maps, que não precisa de chave. A chave fica visível
+    // no navegador: restrinja-a por domínio (referenciador HTTP) no Google Cloud.
+    'google_maps' => [
+        'embed_key' => env('GOOGLE_MAPS_EMBED_KEY'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

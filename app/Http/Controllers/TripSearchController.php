@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\NoRouteFoundException;
 use App\Models\Itinerary;
+use App\Services\BoardingOptions;
+use App\Services\CrowdingForecast;
+use App\Support\ItineraryTimeline;
 use App\Services\Planning\TripPlanningService;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -23,7 +26,7 @@ class TripSearchController extends Controller
         return response()->view('resultados', headers: self::PRIVATE_HEADERS);
     }
 
-    public function search(Request $request, TripPlanningService $planner): Response
+    public function search(Request $request, TripPlanningService $planner, CrowdingForecast $forecast): Response
     {
         $input = $request->validate([
             'origin_id' => ['required', 'integer', 'exists:stops,id'],
@@ -52,12 +55,17 @@ class TripSearchController extends Controller
             throw ValidationException::withMessages(['trip' => 'Nenhuma rota encontrada. Confira as paradas, o horário e suas preferências.']);
         }
 
-        $search->load(['origin', 'destination', 'itineraries']);
+        $search->load(['origin', 'destination', 'itineraries.steps.connection']);
 
-        return response()->view('resultados', ['search' => $search], headers: self::PRIVATE_HEADERS);
+        $departure = $search->departure_at ?? $search->created_at;
+        $crowding = $search->itineraries->mapWithKeys(fn (Itinerary $itinerary) => [
+            $itinerary->id => CrowdingForecast::worst($forecast->forItinerary($itinerary, $departure)),
+        ]);
+
+        return response()->view('resultados', ['search' => $search, 'crowding' => $crowding], headers: self::PRIVATE_HEADERS);
     }
 
-    public function show(Request $request, Itinerary $itinerary): Response
+    public function show(Request $request, Itinerary $itinerary, CrowdingForecast $forecast, BoardingOptions $boardingOptions): Response
     {
         abort_unless($request->user()->id === $itinerary->tripSearch->user_id, 404);
 
@@ -66,7 +74,11 @@ class TripSearchController extends Controller
             'steps.connection.toStop', 'steps.connection.transportMode', 'steps.connection.line',
         ]);
 
-        return response()->view('detalhes-viagem', compact('itinerary'), headers: self::PRIVATE_HEADERS);
+        $departure = $itinerary->tripSearch->departure_at ?? $itinerary->tripSearch->created_at;
+        $timeline = ItineraryTimeline::build($itinerary, $departure, $forecast->forItinerary($itinerary, $departure));
+        $boarding = $boardingOptions->forTimeline($timeline, $itinerary->tripSearch->destination_id);
+
+        return response()->view('detalhes-viagem', compact('itinerary', 'timeline', 'boarding'), headers: self::PRIVATE_HEADERS);
     }
 
     public function history(Request $request): View

@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{{ config('app.name', 'Elomob') }}</title>
+    @include('partials.favicons')
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -69,10 +70,11 @@
         </style>
     </head>
     <body class="antialiased">
+    @include('partials.splash')
         
         <!-- HEADER -->
         <header>
-            <a href="/" class="logo">Elomob</a>
+            <a href="/" class="logo" aria-label="Elomob, página inicial"><x-brand-logo :height="44" /></a>
             <nav>
                 <a href="{{ url('/dashboard') }}">Dashboard</a>
                 <a href="{{ route('rewards.index') }}">Recompensas</a>
@@ -97,7 +99,7 @@
         <footer>
             <div class="footer-grid">
                 <div>
-                    <h5>Elomob</h5>
+                    <h5><x-brand-logo :height="34" :on-dark="true" /></h5>
                     <p>Mobilidade urbana simples, rápida e acessível.</p>
                 </div>
                 <div>

@@ -8,6 +8,9 @@ namespace App\Services\Planning;
  */
 final class Network
 {
+    /** @var array<int, array<string, mixed>>|null índice preguiçoso de conexões por id */
+    private ?array $connectionsById = null;
+
     /**
      * @param  array<int, string>  $modes  id => código do modal
      * @param  array<int, array{accessible: bool, tactile_paving: bool, visual_signs: bool}>  $stops
@@ -57,6 +60,27 @@ final class Network
     public function departuresFrom(int $stopId): array
     {
         return $this->departures[$stopId] ?? [];
+    }
+
+    /** @return array<string, mixed> */
+    public function connection(int $id): array
+    {
+        if ($this->connectionsById === null) {
+            $this->connectionsById = [];
+            foreach ($this->departures as $connections) {
+                foreach ($connections as $connection) {
+                    $this->connectionsById[$connection['id']] = $connection;
+                }
+            }
+        }
+
+        return $this->connectionsById[$id];
+    }
+
+    /** Paradas por onde o trajeto passa, sem a origem. @return list<int> */
+    public function stopsAlong(PlannedRoute $route): array
+    {
+        return array_map(fn (array $step) => $this->connection($step['connection_id'])['to'], $route->steps);
     }
 
     /** @return array{minutes: int, accessible: bool, fare_integrated: bool}|null */

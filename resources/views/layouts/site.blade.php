@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Elomob — @yield('title')</title>
+    @include('partials.favicons')
     <link rel="stylesheet" href="{{ asset('css/trip-search.css') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />
@@ -96,16 +97,10 @@
     </style>
 </head>
 <body>
+    @include('partials.splash')
 
     <header>
-        <a href="/" class="logo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                <path d="M2 12h20"></path>
-            </svg>
-            Elomob
-        </a>
+        <a href="/" class="logo" aria-label="Elomob, página inicial"><x-brand-logo :height="44" /></a>
         
         <!-- Botão de Hambúrguer (só aparece no telemóvel) -->
         <button class="mobile-menu-btn" onclick="document.querySelector('nav').classList.toggle('active')">
@@ -147,7 +142,7 @@
     <footer>
         <div class="footer-grid">
             <div>
-                <h5>Elomob</h5>
+                <h5><x-brand-logo :height="34" :on-dark="true" /></h5>
                 <p>Mobilidade urbana simples, rápida e acessível para todos.</p>
             </div>
             <div>

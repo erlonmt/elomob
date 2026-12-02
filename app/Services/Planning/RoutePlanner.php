@@ -56,6 +56,11 @@ class RoutePlanner
             }
 
             foreach ($network->departuresFrom($label['stop']) as $connection) {
+                // Paradas evitadas (ex.: alagadas) só entram como destino final.
+                if ($connection['to'] !== $destinationId && $options->avoids($connection['to'])) {
+                    continue;
+                }
+
                 $next = $this->extend($network, $label, $connection, $options);
 
                 if ($next !== null) {

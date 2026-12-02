@@ -11,6 +11,10 @@ return [
     // Por quanto tempo a rede carregada fica no cache sob cada versão.
     'network_cache_ttl_minutes' => (int) env('ELOMOB_NETWORK_CACHE_TTL', 1440),
 
+    // "Melhor hora para sair": saídas comparadas a partir da pedida, em minutos.
+    'departure_window_minutes' => 60,
+    'departure_step_minutes' => 10,
+
     // Raio padrão e máximo, em metros, da busca de paradas próximas.
     'nearby_radius_meters' => 800,
     'nearby_max_radius_meters' => 5000,

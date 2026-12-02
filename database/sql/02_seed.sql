@@ -47,15 +47,17 @@ INSERT INTO stops (id, name, address, latitude, longitude, transport_mode_id, ac
 SELECT setval(pg_get_serial_sequence('stops', 'id'), (SELECT MAX(id) FROM stops));
 
 -- Linhas ----------------------------------------------------------------------
+-- Ônibus: Anel A / Bilhete Único do Grande Recife, R$ 4,50 desde 01/02/2026.
+-- Metrô (CBTU): R$ 4,25, sem confirmação oficial recente; conferir na CBTU.
 
 INSERT INTO lines (id, transport_mode_id, code, name, starts_at, ends_at, frequency_minutes, fare_cents) VALUES
-    (1, 1, '042',    'Boa Viagem → Centro',                          '05:00:00', '23:00:00', 12, 380),
-    (2, 1, '081',    'Cordeiro → Recife Antigo',                     '05:30:00', '22:30:00', 15, 380),
-    (3, 1, '033',    'Casa Amarela → Afogados',                      '05:15:00', '22:00:00', 18, 380),
-    (4, 2, 'CENTRO', 'Linha Centro',                                 '05:00:00', '23:00:00', 10, 160),
-    (5, 2, 'SUL',    'Linha Sul',                                    '05:00:00', '23:00:00', 15, 160),
-    (6, 1, '061',    'Boa Viagem → Cais de Santa Rita (Via Mangue)', '05:30:00', '22:00:00', 20, 380),
-    (7, 1, 'BRT',    'BRT Caxangá (TI CDU → Boa Vista)',             '05:30:00', '22:30:00', 10, 380);
+    (1, 1, '042',    'Boa Viagem → Centro',                          '05:00:00', '23:00:00', 12, 450),
+    (2, 1, '081',    'Cordeiro → Recife Antigo',                     '05:30:00', '22:30:00', 15, 450),
+    (3, 1, '033',    'Casa Amarela → Afogados',                      '05:15:00', '22:00:00', 18, 450),
+    (4, 2, 'CENTRO', 'Linha Centro',                                 '05:00:00', '23:00:00', 10, 425),
+    (5, 2, 'SUL',    'Linha Sul',                                    '05:00:00', '23:00:00', 15, 425),
+    (6, 1, '061',    'Boa Viagem → Cais de Santa Rita (Via Mangue)', '05:30:00', '22:00:00', 20, 450),
+    (7, 1, 'BRT',    'BRT Caxangá (TI CDU → Boa Vista)',             '05:30:00', '22:30:00', 10, 450);
 SELECT setval(pg_get_serial_sequence('lines', 'id'), (SELECT MAX(id) FROM lines));
 
 -- Conexões --------------------------------------------------------------------
